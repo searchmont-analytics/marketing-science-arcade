@@ -2,7 +2,13 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, extname, dirname } from 'node:path'
 const dist = resolve('dist')
-const types = { '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.woff': 'font/woff' }
+const types = {
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.mp3': 'audio/mpeg',
+}
 function dataUrl(file) {
   const mime = types[extname(file)]
   if (!mime) throw new Error('Unknown asset ' + file)
@@ -20,7 +26,8 @@ html = html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (_, href
 })
 html = html.replace(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g, (_, src) => {
   const code = readFileSync(resolve(dist, src), 'utf8').replace(/<\/script/gi, '<\\/script')
-  return '<script type="module">' + code + '</script>'
+  const embedded = code.replace(/\.\/voices\/[a-z]+-\d+\.mp3/g, (file) => dataUrl(resolve(dist, file)))
+  return '<script type="module">' + embedded + '</script>'
 })
 html = html.replaceAll('./pad.svg', pad)
 const notices = readFileSync(resolve(dist, 'THIRD-PARTY-NOTICES.txt'), 'utf8')

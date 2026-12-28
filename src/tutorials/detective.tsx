@@ -19,6 +19,7 @@ import {
 
 export const detectiveSlides: Slide[] = [
   {
+    voice: 'detective-1',
     title: 'Check each touch',
     action:
       'Open every event in time order. Use the brief to decide what counts. Here the same email click appears twice. Tap Remove from credit on the copy.',
@@ -71,6 +72,7 @@ export const detectiveSlides: Slide[] = [
     },
   },
   {
+    voice: 'detective-2',
     title: 'Follow the same $120',
     action:
       'Switch the credit rule from Linear to Last touch. Watch the $60 on Social move to Email. File the report using the rule in the client brief.',
@@ -118,6 +120,7 @@ export const detectiveSlides: Slide[] = [
     },
   },
   {
+    voice: 'detective-3',
     title: 'Flag a blind spot',
     action:
       'Look for a clue that the tracked journey is incomplete. Select its event and tap Flag blind spot. Once you’ve audited the full trail, file your report.',

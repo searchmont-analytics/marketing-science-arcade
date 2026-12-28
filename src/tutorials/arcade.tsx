@@ -20,6 +20,7 @@ import {
 
 export const arcade: Slide[] = [
   {
+    voice: 'arcade-1',
     title: 'Pick your first game',
     action:
       'Choose a tour above to see a game in action. In the arcade, tap a cabinet and pick any standard level, or use Quick Play for a surprise.',
@@ -71,6 +72,7 @@ export const arcade: Slide[] = [
     },
   },
   {
+    voice: 'arcade-2',
     title: 'Earn a star',
     action:
       'Score 70 out of 100 to clear a standard level. Your first win in a game opens its bonus challenges. Aim for 90 there.',
@@ -107,6 +109,7 @@ export const arcade: Slide[] = [
     },
   },
   {
+    voice: 'arcade-3',
     title: 'Face the CEO',
     action:
       'Clear one level in each of the four games. Select The $10 Million Question to take on Max. You need 80 points to win.',

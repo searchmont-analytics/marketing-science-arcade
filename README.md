@@ -22,6 +22,10 @@ For an offline copy, run `npm run portable` after installing dependencies. Open 
 
 Open **How to play** in the arcade to see the overview or choose any game, including the final boss. Follow the illustrated moves and read the explanation beside each one. **Play all** runs the selected tour. Pause, replay a step, swipe left or right, or use the numbered buttons to study a move. The left and right arrow keys also work while a slide control has focus.
 
+Choose **Listen** to hear Dr. Nova or Glitch explain the current move. **Play all** starts a narrated tour from the first slide unless you previously muted the voices. **Mute** keeps the visuals going. Use **CC** for synchronized captions, or open **Written instructions → Voice transcript** to read the entire conversation. The player profile saves tutorial voices and captions separately from sound effects.
+
+The 20 English voiceovers were generated with OpenAI Sound for this game, trimmed and level-matched for each slide. The site loads one recording at a time. The offline edition embeds them all. If playback is blocked, captions take over and **Retry** starts that step again.
+
 Each game opens with its own walkthrough. **Skip tutorial** starts this round immediately. **Skip future tutorials** also saves that preference. You can always open **Tutorial** during a round and return to your choices with **Continue**. **Written instructions** are available on every tour. With reduced motion enabled, each diagram shows the completed move.
 
 The examples are independent of your scores and current seed. To reproduce the Lift Lab example, choose *The Noisy Launch* with seed `41239`, a seven-day window and a randomized 50/50 split. Compare 10,000 participants with 2,000 and check whether each interval includes zero.

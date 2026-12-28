@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import type { narration } from './narration'
 import { clamp } from '../engine/core'
 import { Avatar } from '../ui'
 
@@ -11,6 +12,7 @@ export const accent = 'var(--accent)',
   muted = '#c2bfdc',
   ink = '#110f22'
 export type Slide = {
+  voice: keyof typeof narration
   title: string
   action: string
   lesson: string

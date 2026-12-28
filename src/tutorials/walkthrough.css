@@ -59,6 +59,8 @@
   border: 1px solid color-mix(in srgb, var(--accent) 25%, #28223e);
 }
 .tour-film {
+  container-type: inline-size;
+  min-width: 0;
   overflow: hidden;
   background:
     radial-gradient(ellipse at 50% -5%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 65%),
@@ -87,26 +89,102 @@
   width: 100%;
   border-radius: 7px;
 }
+.tour-caption,
+.tour-fallback {
+  padding: 8px 14px;
+  text-align: center;
+  background: #0c091a;
+  line-height: 1.35;
+  font-size: 16px;
+  color: #fff;
+}
+.tour-caption {
+  display: grid;
+  align-items: center;
+  min-height: 65px;
+  text-wrap: balance;
+}
+.tour-caption b {
+  color: var(--accent);
+}
+.tour-fallback {
+  font-size: 14px;
+  color: #ffd350;
+  padding-top: 0;
+}
 .tour-controls {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 5px;
   background: #19162d;
-  padding: 4px 9px;
-  border-top: 1px solid #ffffff1a;
+  padding: 6px 9px;
 }
 .tour-controls button {
   display: flex;
   gap: 7px;
   align-items: center;
   justify-content: center;
-  min-height: 39px;
+  min-height: 40px;
+  min-width: 40px;
   padding: 0 9px;
   border-radius: 9px;
   color: var(--accent);
   font-size: 15px;
+  white-space: nowrap;
 }
-.tour-controls button:hover,
+.tour-controls .listen {
+  margin-right: auto;
+  color: #f7f5ff;
+  background: #ffffff0c;
+  border: 1px solid #ffffff30;
+}
+.tour-controls .talking {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 62%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+.tour-deck:has(.talking) .tour-tip .avatar {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 0 18px color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.talk-wave {
+  width: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.talk-wave i {
+  width: 2px;
+  height: 15px;
+  background: currentColor;
+  border-radius: 2px;
+  animation: talk 0.42s ease-in-out infinite alternate;
+}
+.talk-wave i:nth-child(2n) {
+  animation-delay: -0.36s;
+}
+.talk-wave i:nth-child(3) {
+  animation-duration: 0.29s;
+}
+.talk-wave i:first-child,
+.talk-wave i:last-child {
+  height: 10px;
+  animation-duration: 0.34s;
+}
+@keyframes talk {
+  from {
+    transform: scaleY(0.26);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.tour-controls [aria-pressed='true'] {
+  background: var(--accent);
+  color: #100e20;
+}
+.tour-controls button:not([aria-pressed='true']):hover,
 .tour-dots button:hover {
   background: #ffffff14;
 }
@@ -114,14 +192,12 @@
   outline-offset: 0;
 }
 .tour-ticks {
-  flex: 1;
   display: flex;
-  gap: 5px;
+  gap: 4px;
 }
 .tour-ticks span {
   flex: 1;
-  height: 5px;
-  border-radius: 10px;
+  height: 4px;
   background: #4c4566;
   overflow: hidden;
 }
@@ -132,12 +208,33 @@
   display: block;
   height: 100%;
   background: #4c4566;
-  animation: watch-step linear forwards;
   transform-origin: right;
 }
-@keyframes watch-step {
-  to {
-    transform: scaleX(0);
+@container (max-width: 378px) {
+  .tour-caption {
+    min-height: 76px;
+    font-size: 15px;
+    padding-inline: 9px;
+  }
+  .tour-controls {
+    gap: 2px;
+    padding: 4px;
+  }
+  .tour-controls button {
+    font-size: 14px;
+    padding: 0 6px;
+    gap: 5px;
+    min-width: 36px;
+  }
+}
+@container (max-width: 294px) {
+  .tour-controls button {
+    min-width: 32px;
+    padding: 0 4px;
+    gap: 3px;
+  }
+  .tour-controls .watch svg {
+    display: none;
   }
 }
 .tour-notes {
@@ -239,6 +336,14 @@
 .tour .hint p {
   font-size: 16px;
 }
+.tour .tour-transcript summary {
+  padding-inline: 0;
+  color: var(--accent);
+  display: list-item;
+}
+.tour .tour-transcript p {
+  margin-top: 8px;
+}
 @media (max-width: 980px) {
   .tour-picker button span:first-of-type {
     display: none;
@@ -312,9 +417,6 @@
     margin-inline: -5px;
     padding: 4px 5px;
     margin-bottom: 10px;
-  }
-  .tour-controls {
-    padding: 2px 5px;
   }
   .tour-notes {
     gap: 12px;
@@ -405,11 +507,5 @@
   .tour-actions .primary,
   .tour-actions .link {
     width: 100%;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tour-ticks i,
-  .tour-controls .replay {
-    display: none;
   }
 }

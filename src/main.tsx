@@ -163,6 +163,12 @@ function App() {
     update({ ...progress, sound: !progress.sound })
     if (!progress.sound) fx()
   }
+  const tourAudio = {
+    voice: progress.narration,
+    captions: progress.captions,
+    setVoice: (narration: boolean) => update({ ...progress, narration }),
+    setCaptions: (captions: boolean) => update({ ...progress, captions }),
+  }
   const Game = run ? cabinets[run.game] : Budget
   const game = run ? games[run.game] : games[0]
   const next = run ? game.levels.findIndex((_, l) => !cleared(progress, run.game, l)) : -1
@@ -217,6 +223,7 @@ function App() {
           ) : intro ? (
             <Tutorial
               game={run.game}
+              audio={{ ...tourAudio, covered: !!modal }}
               onStart={() => guide(false)}
               onSkip={() => {
                 update({ ...progress, skip: true })
@@ -284,7 +291,7 @@ function App() {
               )}
             </>
           )}
-          {modal === 'How to play' && <HowToPlay quick={quick} choose={choose} />}
+          {modal === 'How to play' && <HowToPlay audio={tourAudio} quick={quick} choose={choose} />}
           {modal === 'Player profile' && (
             <div className="stack">
               <Voice index={2}>
@@ -292,6 +299,12 @@ function App() {
               </Voice>
               <Switch value={progress.sound} action={toggleSound}>
                 Sound effects
+              </Switch>
+              <Switch value={!!progress.narration} action={() => tourAudio.setVoice(!progress.narration)}>
+                Tutorial voices
+              </Switch>
+              <Switch value={progress.captions} action={() => tourAudio.setCaptions(!progress.captions)}>
+                Tutorial captions
               </Switch>
               <Switch value={progress.skip} action={() => update({ ...progress, skip: !progress.skip })}>
                 Skip round tutorials
@@ -309,7 +322,7 @@ function App() {
               </button>
             </div>
           )}
-          {modal === 'Tutorial' && run && <Tutorial game={run.game} onStart={close} />}
+          {modal === 'Tutorial' && run && <Tutorial game={run.game} audio={tourAudio} onStart={close} />}
           {['Reset progress?', 'Leave round?', 'Restart round?'].includes(modal) && (
             <div className="stack">
               <p>

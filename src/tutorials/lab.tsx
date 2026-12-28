@@ -78,6 +78,7 @@ function interval(t: number, r: typeof large, n: number) {
 
 export const labSlides: Slide[] = [
   {
+    voice: 'lab-1',
     title: 'Build a fair comparison',
     action:
       'Set 10,000 participants, a 50% treatment share and seven days. Use random assignment. Check the field alert for leaks or missing sales before you run.',
@@ -125,6 +126,7 @@ export const labSlides: Slide[] = [
     },
   },
   {
+    voice: 'lab-2',
     title: 'Turn lift into orders',
     action:
       'Subtract the control rate from the treatment rate. Set Extra orders to +240 for this example. Each percentage point means 100 orders per 10,000 people.',
@@ -162,6 +164,7 @@ export const labSlides: Slide[] = [
     },
   },
   {
+    voice: 'lab-3',
     title: 'Check the entire interval',
     action:
       'Look for the dashed zero line. In this clean experiment, the 95% interval sits above zero. Select Roll out, then seal the report.',
@@ -170,6 +173,7 @@ export const labSlides: Slide[] = [
     visual: (t) => interval(t, large, 10000),
   },
   {
+    voice: 'lab-4',
     title: 'Know when to retest',
     action:
       'Now look at a smaller trial. The estimate is positive, but the interval includes zero. Select Retest. Fix any design issues before running a new test.',

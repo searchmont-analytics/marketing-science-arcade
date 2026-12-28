@@ -165,6 +165,14 @@ describe('Causal evidence', () => {
   })
 })
 describe('Progression and boss', () => {
+  it('keeps older saves quiet until asked and preserves independent narration settings', () => {
+    const original = loadProgress(JSON.stringify({ version: 1, records: {}, sound: true, skip: false }))
+    expect(original).toEqual({ ...emptyProgress(), sound: true })
+    const preferences = { ...original, sound: false, narration: true, captions: true }
+    expect(loadProgress(JSON.stringify(preferences))).toEqual(preferences)
+    expect(loadProgress(JSON.stringify({ ...preferences, narration: false })).narration).toBe(false)
+  })
+
   it('requires four distinct games, prevents farming and rejects broken saves', () => {
     let p = emptyProgress()
     const run = { level: 0, game: 0, seed }

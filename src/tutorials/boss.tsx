@@ -23,6 +23,7 @@ const stressTests = Array.from({ length: 6 }, (_, i) => forecast(41239, equal, -
 
 export const bossSlides: Slide[] = [
   {
+    voice: 'boss-1',
     title: 'Match evidence to a job',
     action:
       'Pick a slot in the board brief, then tap an exhibit to file it. For example, a journey log can describe how a sale was credited. Fill all three slots.',
@@ -64,6 +65,7 @@ export const bossSlides: Slide[] = [
     },
   },
   {
+    voice: 'boss-2',
     title: 'Reserve a comparison group',
     action:
       'Choose a random holdout that fits the channel. For broad media, use enough matched regions, randomize within pairs and keep ads out of control regions.',
@@ -99,6 +101,7 @@ export const bossSlides: Slide[] = [
     },
   },
   {
+    voice: 'boss-3',
     title: 'Stress-test the $10M plan',
     action:
       'Tune your mix. Drag Stress response all the way left to −25% before committing. Watch how an equal split can go from a profit to a loss.',
@@ -140,6 +143,7 @@ export const bossSlides: Slide[] = [
     },
   },
   {
+    voice: 'boss-4',
     title: 'Deliver your recommendation',
     action:
       'Set a growth statement and a spending decision. Check the board minutes, then tap Face the CEO. Each point you earn reduces Max’s confidence.',

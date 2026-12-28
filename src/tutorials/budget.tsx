@@ -26,6 +26,7 @@ const curvePath = Array.from({ length: 51 }, (_, i) => [25 + i * 6.2, curveY(i)]
 
 export const budgetSlides: Slide[] = [
   {
+    voice: 'budget-1',
     title: 'Move $100k to Search',
     action:
       'Use the locks to pin Social, Email and Events. Drag Search from $90k to $190k. The mixer takes the extra $100k from TV.',
@@ -62,6 +63,7 @@ export const budgetSlides: Slide[] = [
     },
   },
   {
+    voice: 'budget-2',
     title: 'Spot diminishing returns',
     action:
       'Open Inspect response curves. As Search spending rises, the curve flattens. Try another channel and aim for the profit target before launching.',
@@ -92,6 +94,7 @@ export const budgetSlides: Slide[] = [
     },
   },
   {
+    voice: 'budget-3',
     title: 'Remove this month’s ads',
     action:
       'After Launch campaign, tap the sales you would still expect without new ads. In this example, keep underlying demand, the calendar effect and carryover.',

@@ -3,6 +3,7 @@ import { Box, Pointer, Screen, Text, accent, gold, mint, muted, tween, type Slid
 
 export const courtSlides: Slide[] = [
   {
+    voice: 'court-1',
     title: 'Unseal the exhibits',
     action:
       'Max says umbrella sales cause taxi rides. Tap all three exhibits. Which event came first, and what else changed that day?',
@@ -35,6 +36,7 @@ export const courtSlides: Slide[] = [
     },
   },
   {
+    voice: 'court-2',
     title: 'Draw two arrows',
     action:
       'Tap Rain, then Umbrellas. Tap Rain again, then Taxis. If an arrow goes the wrong way, select the link below the map to erase it.',
@@ -95,6 +97,7 @@ export const courtSlides: Slide[] = [
     },
   },
   {
+    voice: 'court-3',
     title: 'Rule on the claim',
     action:
       'Stamp the verdict that fits the evidence. Here, choose Misleading and request a comparison of days with similar rainfall.',

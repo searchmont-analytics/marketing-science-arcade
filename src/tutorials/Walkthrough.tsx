@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowRight,
   BarChart3,
@@ -9,8 +9,6 @@ import {
   FlaskConical,
   Gamepad2,
   Gavel,
-  Pause,
-  Play,
   RotateCcw,
 } from 'lucide-react'
 import { games } from '../engine/core'
@@ -21,7 +19,8 @@ import { detectiveSlides } from './detective'
 import { labSlides } from './lab'
 import { courtSlides } from './court'
 import { bossSlides } from './boss'
-import type { Slide } from './graphics'
+import { Film, speakerName, type TourAudio } from './Film'
+import { narration } from './narration'
 
 const decks = [budgetSlides, detectiveSlides, labSlides, courtSlides, bossSlides, arcade]
 const overview = decks.length - 1
@@ -33,68 +32,27 @@ const overviewText = [
   'Clear a standard level in each game to unlock the final battle. Score 80 to defeat Max. Replay the same simulation seed to compare strategies.',
   'Use Tab to move, Enter or Space to choose and arrow keys to adjust sliders. All data are simulated. Your progress saves in this browser.',
 ]
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
-function subscribe(listener: () => void) {
-  reduced.addEventListener('change', listener)
-  return () => reduced.removeEventListener('change', listener)
-}
-type Mode = 'single' | 'playing' | 'paused'
-const demoMs = 4100,
-  slideMs = 9800
-
-// Only the small illustrated screen re-renders as the clock ticks. No player inputs or scores are touched.
-function Animation({ slide, mode, advance }: { slide: Slide; mode: Mode; advance: () => void }) {
-  const still = useSyncExternalStore(subscribe, () => reduced.matches)
-  const clock = useRef(0)
-  const [elapsed, tick] = useState(0)
-  useEffect(() => {
-    const limit = mode === 'single' ? demoMs : slideMs
-    if (mode === 'paused' || (still && mode === 'single') || clock.current >= limit) return
-    let frame: number,
-      last = performance.now()
-    function animate(now: number) {
-      if (!document.hidden) {
-        // Background tabs suspend animation frames. Keep the current slide when the player returns.
-        clock.current += Math.min(100, Math.max(0, now - last))
-        if (!still && clock.current <= demoMs + 100) tick(clock.current)
-      }
-      last = now
-      if (clock.current < limit) frame = requestAnimationFrame(animate)
-      else if (mode === 'playing') advance()
-    }
-    frame = requestAnimationFrame(animate)
-    return () => cancelAnimationFrame(frame)
-  }, [advance, mode, still])
-  return (
-    <svg className="demo-screen" aria-hidden="true" focusable="false" viewBox="0 0 360 236">
-      {slide.visual(still ? 1 : Math.min(elapsed / demoMs, 1))}
-    </svg>
-  )
-}
-
-function Deck({ game }: { game: number }) {
+function Deck({ game, audio }: { game: number; audio: TourAudio }) {
   const slides = decks[game]
   const [index, setIndex] = useState(0)
-  const [mode, setMode] = useState<Mode>('single')
+  const [all, playAll] = useState(false)
   const [take, repeat] = useState(0)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const slide = slides[index],
     last = index === slides.length - 1
   const advance = useCallback(() => {
-    if (last) setMode('single')
+    if (last) playAll(false)
     else setIndex((i) => i + 1)
   }, [last])
   function show(i: number, play = false) {
     setIndex(i)
-    setMode(play ? 'playing' : 'single')
+    playAll(play)
     repeat((r) => r + 1)
   }
   function move(direction: number) {
     show((index + direction + slides.length) % slides.length)
   }
   const Icon = icons[game]
-  const playText = mode === 'single' ? 'Play all' : mode === 'paused' ? 'Resume' : 'Pause'
-  const MediaIcon = mode === 'playing' ? Pause : Play
   return (
     <section
       className="tour-deck"
@@ -120,38 +78,7 @@ function Deck({ game }: { game: number }) {
         }
       }}
     >
-      <div className="tour-film">
-        <Animation key={index + '-' + take} slide={slide} mode={mode} advance={advance} />
-        <div className="tour-controls">
-          <button
-            className="watch"
-            onClick={() =>
-              mode === 'single' ? show(0, true) : setMode(mode === 'playing' ? 'paused' : 'playing')
-            }
-          >
-            <MediaIcon size={15} fill="currentColor" />
-            {playText}
-          </button>
-          <span className="tour-ticks" aria-hidden="true">
-            {slides.map((s, i) => (
-              <span key={s.title} className={i <= index ? 'filled' : ''}>
-                {mode !== 'single' && i === index && (
-                  <i
-                    key={take}
-                    style={{
-                      animationDuration: slideMs + 'ms',
-                      animationPlayState: mode === 'paused' ? 'paused' : 'running',
-                    }}
-                  />
-                )}
-              </span>
-            ))}
-          </span>
-          <button className="replay" aria-label="Replay step" title="Replay step" onClick={() => show(index)}>
-            <RotateCcw size={17} />
-          </button>
-        </div>
-      </div>
+      <Film slides={slides} index={index} take={take} all={all} audio={audio} show={show} advance={advance} />
       <div className="tour-notes">
         <div aria-live="polite" aria-atomic="true">
           <div className="eyebrow">
@@ -161,9 +88,9 @@ function Deck({ game }: { game: number }) {
           <h3>{slide.title}</h3>
           <p>{slide.action}</p>
           <div className="tour-tip">
-            <Avatar index={game === overview ? 2 : 1} />
+            <Avatar index={narration[slide.voice].speaker} />
             <p>
-              <b>{game === overview ? 'Glitch' : 'Dr. Nova'} · </b>
+              <b>{speakerName(slide)} · </b>
               {slide.lesson}
             </p>
           </div>
@@ -195,10 +122,10 @@ function Deck({ game }: { game: number }) {
   )
 }
 
-function Tour({ game, children }: { game: number; children: ReactNode }) {
+function Tour({ game, audio, children }: { game: number; audio: TourAudio; children: ReactNode }) {
   return (
     <div className={'tour theme' + (game === overview ? 4 : game)}>
-      <Deck key={game} game={game} />
+      <Deck key={game} game={game} audio={audio} />
       <div className="tour-actions">{children}</div>
       <Hint key={'text-' + game} title="Written instructions">
         {(games[game]?.tips ?? overviewText).map((tip, i) => (
@@ -207,12 +134,31 @@ function Tour({ game, children }: { game: number; children: ReactNode }) {
             {tip}
           </p>
         ))}
+        <details className="tour-transcript">
+          <summary>Voice transcript</summary>
+          {decks[game].map((slide, i) => (
+            <p key={slide.voice}>
+              <b>
+                {i + 1}. {speakerName(slide)} ·{' '}
+              </b>
+              {narration[slide.voice].captions.map(([, line]) => line).join(' ')}
+            </p>
+          ))}
+        </details>
       </Hint>
     </div>
   )
 }
 
-export function HowToPlay({ quick, choose }: { quick: () => void; choose: (game: number) => void }) {
+export function HowToPlay({
+  quick,
+  choose,
+  audio,
+}: {
+  audio: TourAudio
+  quick: () => void
+  choose: (game: number) => void
+}) {
   const [game, select] = useState(overview)
   return (
     <>
@@ -235,7 +181,7 @@ export function HowToPlay({ quick, choose }: { quick: () => void; choose: (game:
           )
         })}
       </div>
-      <Tour game={game}>
+      <Tour game={game} audio={audio}>
         {game !== overview && (
           <button className="link" onClick={() => select(overview)}>
             Arcade tour
@@ -258,16 +204,18 @@ export function HowToPlay({ quick, choose }: { quick: () => void; choose: (game:
 }
 export function Tutorial({
   game,
+  audio,
   onStart,
   onSkip,
 }: {
   game: number
+  audio: TourAudio
   onStart: () => void
   onSkip?: () => void
 }) {
   return (
     <div className={onSkip ? 'round-tour enter' : ''}>
-      <Tour game={game}>
+      <Tour game={game} audio={audio}>
         {onSkip && (
           <button className="link" onClick={onSkip}>
             Skip future tutorials

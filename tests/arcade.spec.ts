@@ -170,8 +170,8 @@ test('loss, replay, settings, export, restart and reset', async ({ page: p }) =>
   await click(p, 'Restart round')
   await click(p, 'Arcade')
   await click(p, 'Leave round')
-  await click(p, 'Enable sound')
-  await click(p, 'Mute sound')
+  await click(p, 'Enable sound effects')
+  await click(p, 'Mute sound effects')
   await p.locator('.player').click()
   await p.getByRole('switch', { name: 'Skip round tutorials' }).click()
   const download = p.waitForEvent('download')
@@ -215,6 +215,9 @@ test('all walkthroughs work at phone width without motion or unlocking the CEO',
   }
   await p.getByText('Written instructions').click()
   await expect(p.locator('.tour .hint p').first()).toBeVisible()
+  await p.getByText('Voice transcript').click()
+  await expect(p.locator('.tour-transcript p')).toHaveCount(4)
+  await expect(p.locator('.tour-transcript')).toContainText('Turns out even Max has limits.')
   await click(p, 'View final boss')
   await expect(p.getByText('Clear one level in every game to unlock')).toBeVisible()
   await p.keyboard.press('Escape')
@@ -249,15 +252,128 @@ test('animated example plays, pauses, resumes, advances and replays', async ({ p
   await click(p, 'How to play')
   await p.locator('.tour-picker').getByRole('button', { name: 'Budget Boss' }).click()
   await click(p, 'Play all')
+  const voice = p.locator('.tour-film audio')
+  await expect.poll(() => voice.evaluate((a) => (a as HTMLAudioElement).currentTime)).toBeGreaterThan(0.1)
   await click(p, 'Pause')
+  await expect(voice).toHaveJSProperty('paused', true)
   const demo = p.locator('.demo-screen')
   await expect(demo).toContainText('$412k')
   await click(p, 'Resume')
-  await expect(demo).toContainText('$505k', { timeout: 6000 })
+  await expect(voice).toHaveJSProperty('paused', false)
+  await expect(demo).toContainText('$505k', { timeout: 9000 })
+  await expect(voice).toHaveAttribute('src', './voices/budget-1.mp3')
   await expect(p.locator('.tour-notes h3')).toHaveText('Spot diminishing returns', { timeout: 12000 })
+  await expect(voice).toHaveAttribute('src', './voices/budget-2.mp3')
+  await expect(voice).toHaveJSProperty('paused', false)
   await click(p, 'Previous step')
-  await expect(demo).toContainText('$505k', { timeout: 6000 })
+  await expect(demo).toContainText('$505k', { timeout: 9000 })
   await click(p, 'Replay step')
   await expect(demo).toContainText('$412k')
+  expect(await voice.evaluate((a) => (a as HTMLAudioElement).currentTime)).toBeLessThan(1)
   await expect(p.locator('.watch')).toHaveText('Play all')
+})
+
+test('every slide plays its own recording with a matching guide and captions on mobile', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 320, height: 680 })
+  await click(p, 'How to play')
+  const media = p.locator('.tour-film audio')
+  await expect(media).not.toHaveAttribute('src')
+  await click(p, 'Listen')
+  await click(p, 'Captions')
+  const tours = ['arcade', 'budget', 'detective', 'lab', 'court', 'boss']
+  const clips = new Set<string>()
+  for (const [i, tour] of tours.entries()) {
+    await p.locator('.tour-picker button').nth(i).click()
+    const count = await p.locator('.tour-dots button').count()
+    for (let k = 1; k <= count; k++) {
+      if (k > 1) await click(p, 'Next')
+      const src = './voices/' + tour + '-' + k + '.mp3'
+      await expect(media).toHaveAttribute('src', src)
+      await expect
+        .poll(() => media.evaluate((a) => (a as HTMLAudioElement).currentTime))
+        .toBeGreaterThan(0.02)
+      await expect(media).toHaveJSProperty('paused', false)
+      expect(await media.evaluate((a) => (a as HTMLAudioElement).duration)).toBeGreaterThan(9)
+      const speaker = await p.locator('.tour-tip b').innerText()
+      await expect(p.locator('.tour-caption')).toContainText(speaker)
+      expect(
+        await p.locator('.tour-controls').evaluate((n) => n.scrollWidth - n.clientWidth),
+      ).toBeLessThanOrEqual(1)
+      clips.add(src)
+    }
+  }
+  expect(clips.size).toBe(20)
+  const playing = await media.elementHandle()
+  await p.keyboard.press('Escape')
+  expect(await playing!.evaluate((a) => (a as HTMLAudioElement).paused)).toBe(true)
+})
+
+test('single-step narration, saved mute, captions and mid-round help are independent of effects', async ({
+  page: p,
+}) => {
+  await click(p, 'How to play')
+  await click(p, 'Listen')
+  await click(p, 'Captions')
+  const media = p.locator('.tour-film audio')
+  await expect(p.locator('.tour-caption')).toContainText('I’m Glitch')
+  await expect.poll(() => media.evaluate((a) => (a as HTMLAudioElement).currentTime)).toBeGreaterThan(0.05)
+  await click(p, 'Pause')
+  const at = await media.evaluate((a) => (a as HTMLAudioElement).currentTime)
+  await expect(media).toHaveJSProperty('paused', true)
+  await click(p, 'Resume')
+  await expect.poll(() => media.evaluate((a) => (a as HTMLAudioElement).currentTime)).toBeGreaterThan(at)
+  await expect(p.locator('.tour-caption')).toContainText('Pick a game')
+  await click(p, 'Mute voice')
+  await expect(media).toHaveJSProperty('paused', true)
+  await p.reload()
+  await click(p, 'How to play')
+  await click(p, 'Play all')
+  await expect(media).not.toHaveAttribute('src')
+  await expect(p.locator('.tour-caption')).toBeVisible()
+  await click(p, 'Listen')
+  await p.keyboard.press('Escape')
+  await expect(btn(p, 'Enable sound effects')).toBeVisible()
+  await p.locator('.game-card').first().click()
+  await p.locator('.levels button').first().click()
+  await expect(media).toHaveJSProperty('paused', false)
+  await p.locator('.player').click()
+  await expect(media).toHaveJSProperty('paused', true)
+  await p.keyboard.press('Escape')
+  await expect(media).toHaveJSProperty('paused', false)
+  const intro = await media.elementHandle()
+  await click(p, 'Start round')
+  expect(await intro!.evaluate((a) => (a as HTMLAudioElement).paused)).toBe(true)
+  await click(p, 'Tutorial')
+  await expect(media).toHaveJSProperty('paused', false)
+  const help = await media.elementHandle()
+  await click(p, 'Continue')
+  expect(await help!.evaluate((a) => (a as HTMLAudioElement).paused)).toBe(true)
+})
+
+test('blocked playback falls back to captions and accepts a retry', async ({ page: p }) => {
+  await p.evaluate(() => {
+    const play = HTMLMediaElement.prototype.play
+    HTMLMediaElement.prototype.play = function () {
+      return Promise.reject(new DOMException('Gesture required', 'NotAllowedError'))
+    }
+    document.addEventListener(
+      'retry-voice',
+      () => {
+        HTMLMediaElement.prototype.play = play
+      },
+      { once: true },
+    )
+  })
+  await click(p, 'How to play')
+  await click(p, 'Listen')
+  await expect(p.getByRole('status')).toContainText('Voice unavailable')
+  await expect(p.locator('.tour-caption')).toContainText('Pick a game')
+  await p.evaluate(() => document.dispatchEvent(new Event('retry-voice')))
+  await click(p, 'Retry voice')
+  await expect
+    .poll(() => p.locator('.tour-film audio').evaluate((a) => (a as HTMLAudioElement).currentTime))
+    .toBeGreaterThan(0.05)
+  await expect(p.locator('.tour-fallback')).toHaveCount(0)
 })

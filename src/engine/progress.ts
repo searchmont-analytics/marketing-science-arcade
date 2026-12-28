@@ -2,8 +2,23 @@ import { games, goal, ranks, sum, type Run } from './core'
 
 export const saveKey = 'brightside-arcade-v1'
 type RecordEntry = { best: number; attempts: number; seed: number }
-export type Progress = { version: 1; records: Record<string, RecordEntry>; sound: boolean; skip: boolean }
-export const emptyProgress = (): Progress => ({ version: 1, records: {}, sound: false, skip: false })
+export type Progress = {
+  version: 1
+  records: Record<string, RecordEntry>
+  sound: boolean
+  // Before the first Listen or Play all, opening a walkthrough stays quiet.
+  narration: boolean | null
+  captions: boolean
+  skip: boolean
+}
+export const emptyProgress = (): Progress => ({
+  version: 1,
+  records: {},
+  sound: false,
+  narration: null,
+  captions: false,
+  skip: false,
+})
 export const id = (g: number, l: number) => g + '-' + l
 export const best = (p: Progress, g: number, l: number) => p.records[id(g, l)]?.best ?? 0
 export const cleared = (p: Progress, g: number, l: number) =>
@@ -30,6 +45,8 @@ export function loadProgress(raw: string | null) {
   const parsed = JSON.parse(raw)
   if (parsed?.version !== 1 || !parsed?.records) throw Error('Invalid save')
   data.sound = parsed.sound === true
+  data.narration = typeof parsed.narration === 'boolean' ? parsed.narration : null
+  data.captions = parsed.captions === true
   data.skip = parsed.skip === true
   games.forEach((g, i) =>
     g.levels.forEach((_, j) => {

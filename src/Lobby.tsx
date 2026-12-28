@@ -71,8 +71,8 @@ export function Header({
           <button
             className="icon-btn sound"
             onClick={sound}
-            aria-label={progress.sound ? 'Mute sound' : 'Enable sound'}
-            title={progress.sound ? 'Mute sound' : 'Enable sound'}
+            aria-label={progress.sound ? 'Mute sound effects' : 'Enable sound effects'}
+            title={progress.sound ? 'Mute sound effects' : 'Enable sound effects'}
           >
             <Sound size={19} />
           </button>

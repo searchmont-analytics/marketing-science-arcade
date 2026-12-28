@@ -12,6 +12,7 @@ const types = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
+  '.mp3': 'audio/mpeg',
   '.txt': 'text/plain',
 }
 const prefix = '/marketing-games/'
@@ -57,6 +58,20 @@ try {
     await expect(page.locator('.brand img')).toHaveJSProperty('complete', true)
     await page.getByRole('button', { name: 'How to play' }).tap()
     await expect(page.locator('.demo-screen .cover')).toHaveCount(4)
+    await page.getByRole('button', { name: 'Listen', exact: true }).tap()
+    const voice = page.locator('.tour-film audio')
+    await expect.poll(() => voice.evaluate((a) => a.currentTime)).toBeGreaterThan(0.1)
+    await expect(voice).toHaveJSProperty('paused', false)
+    if (target === file) {
+      const recordings = readFileSync('release/Marketing Science Arcade.html', 'utf8').match(
+        /data:audio\/mpeg;base64,/g,
+      )
+      expect(recordings).toHaveLength(
+        readdirSync('dist/voices').filter((name) => name.endsWith('.mp3')).length,
+      )
+    }
+    await page.getByRole('button', { name: 'Mute voice' }).tap()
+    await expect(voice).toHaveJSProperty('paused', true)
     await page.locator('.tour-picker').getByRole('button', { name: 'Causality Court' }).tap()
     await page.getByRole('button', { name: 'Next', exact: true }).tap()
     await expect(page.locator('.demo-screen')).toContainText('Umbrellas')
