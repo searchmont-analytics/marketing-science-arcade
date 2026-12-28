@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "cases": [
+    {
+      "id": "mmm_holiday",
+      "game": "budget-boss",
+      "tier": 1,
+      "title": "Holiday Hype",
+      "budget": 1000000,
+      "channels": [
+        "TV",
+        "Search",
+        "Social",
+        "Email",
+        "Events"
+      ],
+      "hidden_factor": "seasonal demand spike",
+      "lesson": "Observed sales growth is not all incremental marketing impact."
+    },
+    {
+      "id": "mta_last_click",
+      "game": "attribution-detective",
+      "tier": 1,
+      "title": "The Last Click Takes All",
+      "journey": [
+        "social impression",
+        "video view",
+        "search click",
+        "email click",
+        "direct visit"
+      ],
+      "conversion_value": 200,
+      "lesson": "Attribution rules allocate credit but do not prove causal impact."
+    },
+    {
+      "id": "lift_small_sample",
+      "game": "lift-lab",
+      "tier": 1,
+      "title": "The Noisy Launch",
+      "baseline_conversion_probability": 0.1,
+      "true_treatment_lift_pp": 0.02,
+      "suggested_total_sample": 2000,
+      "lesson": "A noisy result may be inconclusive despite a real effect."
+    },
+    {
+      "id": "causal_icecream",
+      "game": "causality-court",
+      "tier": 1,
+      "title": "The Ice Cream Conspiracy",
+      "claim": "Ice cream purchases cause swimming accidents.",
+      "confounder": "hot weather",
+      "lesson": "Common causes can generate misleading correlations."
+    },
+    {
+      "id": "causal_loyalty",
+      "game": "causality-court",
+      "tier": 2,
+      "title": "The Loyalty Trap",
+      "claim": "Loyalty membership causes customers to spend more.",
+      "confounder": "existing customer engagement",
+      "lesson": "Selection into treatment can bias comparisons."
+    },
+    {
+      "id": "boss_growth",
+      "game": "final-boss",
+      "tier": 4,
+      "title": "The $10 Million Question",
+      "marketing_spend": 10000000,
+      "observed_sales_growth_pct": 20,
+      "lesson": "Observed growth, attribution, model estimates, and causal lift answer different questions."
+    }
+  ]
+}

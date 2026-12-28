@@ -1,0 +1,15 @@
+node_modules
+dist
+test-results
+playwright-report
+*.local
+*.zip
+.qa
+release
+Thumbs.db
+.DS_Store
+.wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
