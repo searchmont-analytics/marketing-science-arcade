@@ -6,6 +6,8 @@ The game runs entirely in a browser. It includes 12 standard levels, five unlock
 
 ## Play immediately
 
+[Play Marketing Science Arcade](https://marketing-science-arcade.pages.dev/) on desktop or mobile. Progress is saved in the current browser.
+
 For an offline copy, run `npm run portable` after installing dependencies. Open **Marketing Science Arcade.html** from the generated `release` folder in a modern browser. This version includes the code, fonts, illustrations and notices.
 
 - Choose any cabinet and any standard level. Quick Play prefers games you have yet to clear.
@@ -32,7 +34,8 @@ Open the local URL Vite prints. The unbuilt source index requires Vite. Stop the
 | `npm ci` | Reinstall from the checked-in dependency lock |
 | `npm test` | Run the deterministic engine and progression tests |
 | `npm run build` | Type-check and build the static site in `dist/` |
-| `npm run check:cloudflare` | Run the tests, build and validate the Cloudflare deployment locally without publishing |
+| `npm run build:cloudflare` | Run the same tests, type checks and production build as Cloudflare Pages |
+| `npm run check:cloudflare` | Run that build and check the optional Workers package locally with a Wrangler dry run |
 | `npm run preview` | Preview the latest build locally |
 | `npm run portable` | Build the static site and generate `release/Marketing Science Arcade.html` |
 | `npm run test:browser` | Exercise desktop and 320px gameplay, progression, replay and settings in Playwright |
@@ -42,33 +45,28 @@ The optional browser checks use Playwright. Run `npx playwright install chromium
 
 ## Publish
 
-### Production on Cloudflare Workers Static Assets
+### Production on Cloudflare Pages
 
-The production source is [searchmont-analytics/marketing-science-arcade](https://github.com/searchmont-analytics/marketing-science-arcade) on the `main` branch. Use [Cloudflare Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) to connect the GitHub repository once. Grant the Cloudflare GitHub app access to this repository only. These are the build settings.
+[Cloudflare Pages](https://developers.cloudflare.com/pages/get-started/git-integration/) watches [the GitHub repository](https://github.com/searchmont-analytics/marketing-science-arcade). Push or merge a change to `main` to update [the live game](https://marketing-science-arcade.pages.dev/). Cloudflare installs the locked dependencies, runs the simulation tests, checks TypeScript and builds the site. If a step fails, the previous deployment stays live.
 
 | Setting | Value |
 | --- | --- |
-| Worker name | `marketing-science-arcade` |
+| Pages project | `marketing-science-arcade` |
 | Root | Repository root |
 | Production branch | `main` |
 | Automatic production deployments | Enabled |
+| Framework preset | None |
 | Build command | `npm run build:cloudflare` |
-| Deploy command | `npx wrangler deploy` |
+| Build output directory | `dist` |
 | Node.js | 24, set by `.node-version` |
 
-After the connection is active, each push or merge to `main` triggers a test run and production build. A failed build stops deployment. [wrangler.jsonc](wrangler.jsonc) tells Cloudflare to serve only the generated `dist` directory. The site needs no runtime secrets. Cloudflare manages its GitHub connection and build credentials in the dashboard.
+To check a release, open **Workers & Pages → marketing-science-arcade → Deployments** in Cloudflare and match the production commit to GitHub. Open **Details** for the build log. To roll back, choose a previous successful production deployment and then revert the faulty change on `main`. The Pages integration needs no manual upload or API token in GitHub.
 
-Check the commit and deployment status under **Workers & Pages → marketing-science-arcade → Deployments**. For a rollback, select a known good version and then revert the offending commit on `main` so the next automatic deployment includes the fix.
+### Other Cloudflare hosting options
 
-### Optional Cloudflare Pages deployment
+For an independent [Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) project, upload the built `dist` folder or **marketing-science-arcade-pages.zip** from the release package. The archive root contains `index.html`, `assets/`, artwork and notices.
 
-For a direct upload, use **marketing-science-arcade-pages.zip** from the release package or run `npm run build` and use the entire `dist` folder. The archive root contains `index.html`, `assets/`, artwork and notices.
-
-1. In Cloudflare’s **Workers & Pages** area, create a Pages project with the drag-and-drop option.
-2. Enter a project name and upload the Pages ZIP or the built folder. Choose **Deploy site**.
-3. Open the assigned Pages URL and try Quick Play.
-
-For automatic deployments, choose Git integration when creating the project, connect the source repository, set the build command to `npm run build` and the output directory to `dist`. Set `NODE_VERSION` to `24` if necessary. Cloudflare requires a separate project to switch from Direct Upload to Git integration. See [Cloudflare Direct Upload](https://developers.cloudflare.com/pages/get-started/direct-upload/) and [Pages build settings](https://developers.cloudflare.com/pages/configuration/build-configuration/).
+The optional [Workers Static Assets configuration](wrangler.workers.jsonc) serves the same `dist` folder. Its separate filename keeps it out of the Pages build. Use `npm run check:cloudflare` to validate it without publishing.
 
 ### Optional GitHub Pages deployment
 

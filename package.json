@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:cloudflare": "npm test && npm run build",
-    "check:cloudflare": "npm run build:cloudflare && wrangler deploy --dry-run",
+    "check:cloudflare": "npm run build:cloudflare && wrangler deploy --dry-run --config wrangler.workers.jsonc",
     "portable": "npm run build && node scripts/standalone.mjs",
     "preview": "vite preview",
     "test": "vitest run",
