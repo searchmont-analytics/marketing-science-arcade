@@ -13,7 +13,7 @@ import {
   Lightbulb,
   Zap,
 } from 'lucide-react'
-import { games, goal, levelName, score, type Run, type Result } from './engine/core'
+import { goal, levelName, score, type Run, type Result } from './engine/core'
 import { badges, type Progress } from './engine/progress'
 import { fx } from './sound'
 
@@ -37,11 +37,13 @@ export function Dialog({
   children,
   close,
   game = 4,
+  wide = false,
 }: {
   title: string
   children: ReactNode
   close: () => void
   game?: number
+  wide?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -56,7 +58,7 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
-      className={'theme' + game}
+      className={'theme' + game + (wide ? ' tour-dialog' : '')}
       aria-labelledby="modal-title"
       onCancel={close}
       onClick={(e) => {
@@ -216,35 +218,6 @@ export function Stats({ data }: { data: [string, string][] }) {
         </div>
       ))}
     </div>
-  )
-}
-export function Tutorial({ run, onStart, onSkip }: { run: Run; onStart: () => void; onSkip: () => void }) {
-  const game = games[run.game]
-  return (
-    <section className="tutorial panel enter">
-      <div className="intro-art">
-        {run.game === 4 ? <Avatar index={0} /> : <div className={'cover art' + run.game} />}
-        <Voice index={[0, 2, 1, 0, 0][run.game]}>{game.intro}</Voice>
-      </div>
-      <div className="intro-steps">
-        <span className="eyebrow">How to play</span>
-        <h2>{game.levels[run.level]}</h2>
-        {game.tips.map((tip, i) => (
-          <p key={i}>
-            <b>{i + 1}</b>
-            {tip}
-          </p>
-        ))}
-        <div className="row wrap">
-          <button className="primary" onClick={onStart}>
-            Start round <ArrowRight size={18} />
-          </button>
-          <button className="link" onClick={onSkip}>
-            Skip future tutorials
-          </button>
-        </div>
-      </div>
-    </section>
   )
 }
 export function Confetti() {

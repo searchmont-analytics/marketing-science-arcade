@@ -18,6 +18,14 @@ For an offline copy, run `npm run portable` after installing dependencies. Open 
 - Navigate with Tab and Shift+Tab. Use Enter or Space to activate controls, arrow keys to tune sliders and Escape to close a dialog. All connections and evidence moves work by tapping or selecting buttons. The game respects reduced motion.
 - Open **Field Guide** or **Science notes & formulas** while you play. No time limit applies.
 
+## Watch a walkthrough
+
+Open **How to play** in the arcade to see the overview or choose any game, including the final boss. Follow the illustrated moves and read the explanation beside each one. **Play all** runs the selected tour. Pause, replay a step, swipe left or right, or use the numbered buttons to study a move. The left and right arrow keys also work while a slide control has focus.
+
+Each game opens with its own walkthrough. **Skip tutorial** starts this round immediately. **Skip future tutorials** also saves that preference. You can always open **Tutorial** during a round and return to your choices with **Continue**. **Written instructions** are available on every tour. With reduced motion enabled, each diagram shows the completed move.
+
+The examples are independent of your scores and current seed. To reproduce the Lift Lab example, choose *The Noisy Launch* with seed `41239`, a seven-day window and a randomized 50/50 split. Compare 10,000 participants with 2,000 and check whether each interval includes zero.
+
 ## Run from source
 
 Use Node.js 24 with npm. The supported minimum versions are listed in [package.json](package.json). In the project root, run the following.
@@ -38,7 +46,7 @@ Open the local URL Vite prints. The unbuilt source index requires Vite. Stop the
 | `npm run check:cloudflare` | Run that build and check the optional Workers package locally with a Wrangler dry run |
 | `npm run preview` | Preview the latest build locally |
 | `npm run portable` | Build the static site and generate `release/Marketing Science Arcade.html` |
-| `npm run test:browser` | Exercise desktop and 320px gameplay, progression, replay and settings in Playwright |
+| `npm run test:browser` | Exercise desktop and 320px gameplay, visual tutorials, progression, replay and settings in Playwright |
 | `npm run test:release` | Rebuild and test a touch-driven round under a subdirectory and in the offline HTML file |
 
 The optional browser checks use Playwright. Run `npx playwright install chromium` once, or select an existing Chrome install by setting `ARCADE_BROWSER=chrome`. In PowerShell this is `$env:ARCADE_BROWSER = "chrome"`. Test profiles are temporary. The browser suite starts Vite at `127.0.0.1:5176` or uses an existing development server there.

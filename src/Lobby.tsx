@@ -363,11 +363,13 @@ export function RunHeader({
   leave,
   restart,
   tutorial,
+  skipIntro,
 }: {
   run: Run
   leave: () => void
   restart: () => void
   tutorial: () => void
+  skipIntro?: () => void
 }) {
   const g = games[run.game],
     Icon = icons[run.game]
@@ -395,13 +397,22 @@ export function RunHeader({
             <Star size={16} />
             {goal(run)} to win
           </span>
-          <button className="mini" onClick={tutorial}>
-            <CircleHelp size={16} />
-            Tutorial
-          </button>
-          <button className="mini" onClick={restart}>
-            Restart
-          </button>
+          {skipIntro ? (
+            <button className="mini" onClick={skipIntro}>
+              <Play size={15} />
+              Skip tutorial
+            </button>
+          ) : (
+            <>
+              <button className="mini" onClick={tutorial}>
+                <CircleHelp size={16} />
+                Tutorial
+              </button>
+              <button className="mini" onClick={restart}>
+                Restart
+              </button>
+            </>
+          )}
         </div>
       </div>
     </div>

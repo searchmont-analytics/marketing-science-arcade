@@ -512,71 +512,12 @@ dialog::backdrop {
   line-height: 1.4;
   margin-top: 4px;
 }
-.tutorial,
 .debrief,
 .workspace {
   display: grid;
   gap: 22px;
   align-items: start;
   grid-template-columns: 1.05fr 1fr;
-}
-.tutorial {
-  padding: 0;
-  overflow: hidden;
-  gap: 0;
-  align-items: stretch;
-  grid-template-columns: 1fr 1.25fr;
-}
-.intro-art {
-  display: flex;
-  flex-direction: column;
-  background: var(--tint);
-  justify-content: center;
-}
-.intro-art > .cover {
-  flex: 1;
-  min-height: 215px;
-  aspect-ratio: auto;
-}
-.intro-art > .avatar {
-  width: 180px;
-  margin: 25px auto;
-}
-.intro-art > .voice {
-  background: var(--tint);
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  padding: 24px;
-}
-.intro-steps {
-  padding: 32px;
-  align-self: center;
-}
-.intro-steps h2 {
-  margin: 10px 0 23px;
-}
-.intro-steps p {
-  display: flex;
-  gap: 13px;
-  align-items: flex-start;
-  margin-bottom: 16px;
-  color: #d7d3e8;
-}
-.intro-steps p b {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  background: var(--accent);
-  color: #161328;
-  width: 24px;
-  height: 24px;
-  border-radius: 7px;
-  font: 700 15px var(--mono);
-}
-.intro-steps .row {
-  margin-top: 27px;
-  gap: 18px;
 }
 .stage {
   margin: 22px 0 19px;
@@ -1216,24 +1157,12 @@ input[type='range']::-moz-range-thumb {
   }
 }
 @media (max-width: 920px) {
-  .tutorial {
-    grid-template-columns: 0.85fr 1.1fr;
-  }
-  .intro-art > .cover {
-    flex: 0 0 auto;
-    aspect-ratio: 1.6;
-    min-height: auto;
-  }
-  .intro-steps,
-  .panel:not(.tutorial) {
+  .panel {
     padding: 19px;
   }
   .workspace,
   .debrief {
     gap: 15px;
-  }
-  .intro-art > .voice {
-    padding: 18px;
   }
   .debrief {
     grid-template-columns: minmax(250px, 0.63fr) 1.35fr;
@@ -1251,18 +1180,8 @@ input[type='range']::-moz-range-thumb {
 }
 @media (max-width: 740px) {
   .workspace,
-  .tutorial,
   .debrief {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .intro-art > .cover {
-    aspect-ratio: 2.4;
-  }
-  .intro-art > .cover:before {
-    inset: -17% 0;
-  }
-  .intro-art > .avatar {
-    display: none;
   }
   .run-top h1 {
     font-size: 41px;
@@ -1343,8 +1262,7 @@ input[type='range']::-moz-range-thumb {
     padding: 7px 10px;
     font-size: 13px;
   }
-  .panel:not(.tutorial),
-  .intro-steps {
+  .panel {
     padding: 16px;
   }
   .stage .eyebrow {
@@ -1417,12 +1335,6 @@ input[type='range']::-moz-range-thumb {
   .channel input {
     height: 40px;
   }
-  .intro-steps .row {
-    gap: 12px;
-  }
-  .intro-steps .row button {
-    padding: 10px 13px;
-  }
   .credit-line {
     gap: 6px;
     font-size: 14px;
@@ -1464,15 +1376,6 @@ input[type='range']::-moz-range-thumb {
   }
   .seed-field input {
     max-width: 114px;
-  }
-  .intro-steps .row {
-    gap: 5px;
-  }
-  .intro-steps .row button {
-    padding: 8px;
-  }
-  .intro-steps .row .link {
-    font-size: 14px;
   }
   .stats > div {
     padding: 12px;

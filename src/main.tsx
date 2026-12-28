@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useState, type ComponentType } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, BookOpen, Download, Gamepad2, RotateCcw, Trophy } from 'lucide-react'
+import { BookOpen, Download, RotateCcw, Trophy } from 'lucide-react'
 import { games, goal, newSeed, score, type PlayProps, type Run, type Result } from './engine/core'
 import {
   badges,
@@ -15,7 +15,8 @@ import {
   xp,
   type Progress,
 } from './engine/progress'
-import { BadgeGrid, Debrief, Dialog, Hint, Switch, Tutorial, Voice } from './ui'
+import { BadgeGrid, Debrief, Dialog, Hint, Switch, Voice } from './ui'
+import { HowToPlay, Tutorial } from './tutorials/Walkthrough'
 import { Header, LevelSelect, Lobby, ProgressMap, RunHeader } from './Lobby'
 import { fx, setAudio } from './sound'
 import Budget from './games/Budget'
@@ -28,6 +29,7 @@ import '@fontsource/jersey-10/latin-400.css'
 import '@fontsource/space-mono/latin-700.css'
 import './style.css'
 import './play.css'
+import './tutorials/walkthrough.css'
 
 const cabinets: ComponentType<PlayProps>[] = [Budget, Detective, Lab, Court, Boss]
 function initial() {
@@ -188,6 +190,7 @@ function App() {
             run={run}
             leave={leave}
             restart={() => open('Restart round?')}
+            skipIntro={intro ? () => guide(false) : undefined}
             tutorial={() => open('Tutorial')}
           />
           {end ? (
@@ -213,7 +216,7 @@ function App() {
             />
           ) : intro ? (
             <Tutorial
-              run={run}
+              game={run.game}
               onStart={() => guide(false)}
               onSkip={() => {
                 update({ ...progress, skip: true })
@@ -244,7 +247,13 @@ function App() {
         />
       )}
       {modal && modal !== 'Levels' && (
-        <Dialog title={modal} key={modal} close={close} game={run?.game}>
+        <Dialog
+          title={modal}
+          key={modal}
+          close={close}
+          game={run?.game}
+          wide={modal === 'How to play' || modal === 'Tutorial'}
+        >
           {modal === 'Progress map' && <ProgressMap progress={progress} select={choose} />}
           {modal === 'Achievements' && (
             <>
@@ -275,37 +284,7 @@ function App() {
               )}
             </>
           )}
-          {modal === 'How to play' && (
-            <div className="stack">
-              <Voice index={2}>
-                I’m Glitch. Max, our CEO, thinks every sale is his doing. Dr. Nova and I could use a second
-                opinion.
-              </Voice>
-              <h3>Pick any game</h3>
-              <p>
-                Play at your own pace. Adjust budgets, audit journeys, run experiments and map evidence. Try
-                Quick Play for a surprise round.
-              </p>
-              <h3>Score 70 to clear a level</h3>
-              <p>
-                Your best score in each level earns XP. Clear a standard level to open that game’s bonus
-                challenge. Score 90 to beat a bonus.
-              </p>
-              <h3>Take on the CEO</h3>
-              <p>
-                Win one level in each game to unlock the final battle. Score 80 to defeat Max. All data are
-                simulated. Replay the same seed to compare strategies.
-              </p>
-              <p>
-                Use Tab to move, Enter or Space to choose and arrow keys to adjust sliders. Your progress
-                saves in this browser.
-              </p>
-              <button className="primary" onClick={quick}>
-                <Gamepad2 size={20} />
-                Quick Play
-              </button>
-            </div>
-          )}
+          {modal === 'How to play' && <HowToPlay quick={quick} choose={choose} />}
           {modal === 'Player profile' && (
             <div className="stack">
               <Voice index={2}>
@@ -330,26 +309,7 @@ function App() {
               </button>
             </div>
           )}
-          {modal === 'Tutorial' && (
-            <div className="stack">
-              <h3>{game.name}</h3>
-              {game.tips.map((s, i) => (
-                <p key={s}>
-                  <b>{i + 1}. </b>
-                  {s}
-                </p>
-              ))}
-              <button
-                className="primary"
-                onClick={() => {
-                  guide(false)
-                  close()
-                }}
-              >
-                Continue <ArrowRight size={18} />
-              </button>
-            </div>
-          )}
+          {modal === 'Tutorial' && run && <Tutorial game={run.game} onStart={close} />}
           {['Reset progress?', 'Leave round?', 'Restart round?'].includes(modal) && (
             <div className="stack">
               <p>
