@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import {
   Check,
   LockKeyhole,
@@ -17,6 +17,7 @@ import {
   equal,
   incremental,
   ledger,
+  margin,
   marginal,
   market,
   moveCash,
@@ -95,20 +96,60 @@ function Curves({ mix, curves }: { mix: number[]; curves: Curve[] }) {
     </div>
   )
 }
+function MobileProfit({ amount, target, change }: { amount: number; target: number; change: number }) {
+  const gap = target - amount
+  return (
+    <div className="mobile-profit">
+      <div className="eyebrow">
+        <TrendingUp size={16} /> Projected incremental profit
+      </div>
+      <div className="profit-numbers" aria-live="polite" aria-atomic="true">
+        <strong>
+          <span className="sr-only">Projected profit </span>
+          {usd(amount)}
+        </strong>
+        <div className="move-delta">
+          This move
+          <b className={change > 0 ? 'gain' : change < 0 ? 'loss' : ''}>
+            {change > 0 ? '+' : ''}
+            {usd(change)}
+          </b>
+        </div>
+      </div>
+      <LaunchMeter value={(100 * amount) / target} />
+      <div className="profit-target">
+        <span>Target {usd(target)}</span>
+        <b className={gap <= 0 ? 'gain' : ''}>
+          {gap === 0 ? 'On target!' : usd(Math.abs(gap)) + (gap > 0 ? ' to go' : ' above target')}
+        </b>
+      </div>
+    </div>
+  )
+}
+
 export function Mixer({
   mix,
   setMix,
   curves,
   mult = unit,
+  breakdown,
 }: {
   mix: number[]
   setMix: (v: number[]) => void
   curves: Curve[]
   mult?: number
+  breakdown?: ReactNode
 }) {
   const [pins, setPins] = useState<number[]>([])
-  const value = profit(curves, mix),
-    target = profit(curves, optimum(curves)) * 0.9
+  const amount = Math.round(profit(curves, mix) * mult)
+  const target = Math.round(profit(curves, optimum(curves)) * 0.9 * mult)
+  // Rebalance from the same mix for the whole gesture. Otherwise the number
+  // of intermediate input events changes which channels fund a move.
+  const [beforeMove, setBeforeMove] = useState(amount)
+  const dragStart = useRef<{ mix: number[]; amount: number } | null>(null)
+  function endMove() {
+    dragStart.current = null
+  }
   return (
     <div className="panel mixer">
       <div className="apart wrap">
@@ -116,6 +157,8 @@ export function Mixer({
         <button
           className="mini"
           onClick={() => {
+            endMove()
+            setBeforeMove(amount)
             setMix(equal)
             setPins([])
           }}
@@ -123,37 +166,51 @@ export function Mixer({
           Equal split
         </button>
       </div>
-      <p>Drag a slider to move cash. Pin a channel to keep its share.</p>
-      <div className="mobile-profit">
-        <div className="apart">
-          <b>Profit {compact(value * mult)}</b>
-          <small>Goal {compact(target * mult)}</small>
-        </div>
-        <Bar value={(100 * value) / target} label="Projected profit" />
-      </div>
-      <div className="mixer-bars">
+      <p>
+        Drag to move cash. Lock to pin a channel.<span> Next $1 shows added contribution per dollar.</span>
+      </p>
+      <MobileProfit amount={amount} target={target} change={amount - beforeMove} />
+      <div
+        className="mixer-bars"
+        onPointerDownCapture={(e) => {
+          if (e.target instanceof HTMLInputElement) dragStart.current = { mix, amount }
+        }}
+        onPointerUpCapture={endMove}
+        onPointerCancelCapture={endMove}
+        onLostPointerCapture={endMove}
+        onKeyDownCapture={(e) => {
+          if (!e.repeat && e.target instanceof HTMLInputElement) dragStart.current = { mix, amount }
+        }}
+        onKeyUpCapture={endMove}
+      >
         {curves.map((c, i) => {
           const Icon = channelIcons[i],
             pinned = pins.includes(i),
             IconPin = pinned ? LockKeyhole : LockKeyholeOpen
           const headroom = 100 - sum(pins.filter((j) => j !== i).map((j) => mix[j]))
+          const contribution = '$' + marginal(c, mix[i]).toFixed(2)
           return (
             <div key={i} className={'channel channel' + i}>
-              <div className="apart">
-                <b>
-                  <Icon size={18} />
-                  {channels[i]}
-                </b>
-                <strong>{usd(mix[i] * mult)}</strong>
-              </div>
+              <b>
+                <Icon size={18} />
+                {channels[i]}
+              </b>
+              <strong>{usd(mix[i] * mult)}</strong>
+              <small>
+                Next $1 → {contribution}
+                <span> contribution</span>
+              </small>
               <div className="row">
                 <Slider
                   label={channels[i] + ' budget'}
-                  unit={usd(mix[i] * mult)}
+                  unit={usd(mix[i] * mult) + '. Next dollar contributes ' + contribution}
                   max={headroom || 100}
                   value={mix[i]}
                   disabled={pinned || pins.length === 4 || !headroom}
-                  change={(amount) => setMix(moveCash(mix, i, amount, pins))}
+                  change={(next) => {
+                    setBeforeMove(dragStart.current?.amount ?? amount)
+                    setMix(moveCash(dragStart.current?.mix ?? mix, i, next, pins))
+                  }}
                 />
                 <button
                   className="icon-btn pin"
@@ -165,15 +222,15 @@ export function Mixer({
                   <IconPin size={16} />
                 </button>
               </div>
-              <small>Next $1 → ${marginal(c, mix[i]).toFixed(2)} contribution</small>
             </div>
           )
         })}
       </div>
-      <div className="apart">
+      <div className="apart mixer-total">
         <b>{compact(sum(mix) * mult)} allocated</b>
         <small>{usd((100 - sum(mix)) * mult)} remaining</small>
       </div>
+      {breakdown && <div className="mobile-breakdown">{breakdown}</div>}
     </div>
   )
 }
@@ -187,6 +244,27 @@ export default function Budget({ run, finish }: PlayProps) {
   const target = profit(m.curves, optimum(m.curves)) * 0.9
   const current = profit(m.curves, mix)
   const forecast = sum(picked.map((i) => entries[i][1]))
+  const breakdown = (
+    <>
+      <div className="split-bar" aria-hidden="true">
+        {mix.map((x, i) => (
+          <span key={i} className={'channel' + i} style={{ width: x + '%' }} />
+        ))}
+      </div>
+      <div className="apart">
+        <small>
+          <span>Modeled </span>incremental sales
+        </small>
+        <b>{compact(incremental(m.curves, mix) * unit)}</b>
+      </div>
+      <div className="apart">
+        <small>
+          <span>Contribution </span>margin
+        </small>
+        <b>{Math.round(margin * 100)}%</b>
+      </div>
+    </>
+  )
   if (!live)
     return (
       <div className="enter">
@@ -194,9 +272,9 @@ export default function Budget({ run, finish }: PlayProps) {
           <p>{story[level]}</p>
         </Stage>
         <div className="workspace">
-          <Mixer mix={mix} setMix={setMix} curves={m.curves} />
+          <Mixer mix={mix} setMix={setMix} curves={m.curves} breakdown={breakdown} />
           <div className="stack">
-            <div className="panel forecast">
+            <div className="panel forecast budget-review">
               <span className="eyebrow">
                 <TrendingUp size={17} /> Projected incremental profit
               </span>
@@ -206,19 +284,7 @@ export default function Budget({ run, finish }: PlayProps) {
                 <small>Target {usd(target * unit)}</small>
                 <b>{current >= target ? 'On target!' : 'Keep tuning'}</b>
               </div>
-              <div className="split-bar">
-                {mix.map((x, i) => (
-                  <span key={i} className={'channel' + i} style={{ width: x + '%' }} />
-                ))}
-              </div>
-              <div className="apart">
-                <small>Modeled incremental sales</small>
-                <b>{compact(incremental(m.curves, mix) * unit)}</b>
-              </div>
-              <div className="apart">
-                <small>Contribution margin</small>
-                <b>45%</b>
-              </div>
+              {breakdown}
               <Go
                 onClick={() => {
                   setLive(true)

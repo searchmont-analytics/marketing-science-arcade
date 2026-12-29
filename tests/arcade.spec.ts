@@ -118,6 +118,10 @@ async function boss(p: Page) {
   await slider(p, 'Comparison share').fill('40')
   await click(p, 'Lock test plan')
   await click(p, 'Equal split')
+  if (p.viewportSize()?.width === 320) {
+    await expect(p.locator('.mobile-profit')).toBeVisible()
+    await expect(p.locator('.mobile-profit .move-delta b')).toHaveText(/^[+-]?\$[0-9,]+$/)
+  }
   await slider(p, 'TV budget').fill('2')
   await slider(p, 'Stress response').press('Home')
   await widthCheck(p, 'bossMix')
@@ -154,6 +158,88 @@ for (const width of [1366, 320]) {
     await p.keyboard.press('Escape')
   })
 }
+test.describe('phone mixer', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 710 } })
+
+  test('profit and all five controls fit together and show the change over a whole drag', async ({
+    page: p,
+  }) => {
+    await start(p, 0, 0)
+    const mixer = p.locator('.mixer')
+    const board = mixer.locator('.mobile-profit')
+    const delta = board.locator('.move-delta b')
+    const current = async () => Number((await board.locator('strong').innerText()).replace(/[^0-9-]/g, ''))
+    const align = async (offset: number) =>
+      mixer.evaluate((m, y) => window.scrollBy(0, m.getBoundingClientRect().top + y), offset)
+    const fits = async () => {
+      await expect(board).toBeInViewport({ ratio: 1 })
+      await expect(mixer.getByRole('slider')).toHaveCount(5)
+      const clear = await mixer.locator('input, .pin').evaluateAll((controls) =>
+        controls.every((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect()
+          return (
+            y >= 0 &&
+            y + height <= innerHeight &&
+            height >= 44 &&
+            el.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+          )
+        }),
+      )
+      expect(clear).toBe(true)
+    }
+    await align(-6)
+    await fits()
+    await expect(mixer.locator('.mobile-breakdown')).toBeInViewport({ ratio: 1 })
+    await expect(p.getByRole('meter', { name: 'Profit target' })).toHaveCount(1)
+    expect(await current()).toBe(411534)
+    await btn(p, 'Equal split').tap()
+    expect(await current()).toBe(582038)
+    await expect(delta).toHaveText('+$170,504')
+    await expect(board).toContainText('$5,271 above target')
+    const tv = slider(p, 'TV budget')
+    const r = (await tv.boundingBox())!
+    const dragTV = (value: number, steps: number) =>
+      p.mouse.move(r.x + 10.5 + ((r.width - 21) * value) / 100, r.y + r.height / 2, { steps })
+    await dragTV(20, 1)
+    await p.mouse.down()
+    await dragTV(35, 5)
+    await expect(tv).toHaveValue('35')
+    expect(await current()).toBe(593664)
+    await expect(delta).toHaveText('+$11,626')
+    await dragTV(60, 12)
+    expect(await current()).toBe(437156)
+    await expect(delta).toHaveText('-$144,882')
+    await expect(board).toContainText('$139,611 to go')
+    await dragTV(35, 1)
+    expect(await current()).toBe(593664)
+    await dragTV(20, 8)
+    expect(await current()).toBe(582038)
+    await expect(delta).toHaveText('$0')
+    expect(
+      await mixer
+        .getByRole('slider')
+        .evaluateAll((inputs) => inputs.map((el) => (el as HTMLInputElement).value)),
+    ).toEqual(['20', '20', '20', '20', '20'])
+    await p.mouse.up()
+    await p.setViewportSize({ width: 320, height: 568 })
+    await align(110)
+    await fits()
+    await btn(p, 'Pin TV').tap()
+    const pinned = await tv.inputValue()
+    await align(315)
+    const last = slider(p, 'Events budget')
+    const before = await current()
+    await last.tap({ position: { x: 145, y: 20 } })
+    const change = (await current()) - before
+    expect(change).not.toBe(0)
+    await expect(delta).toHaveText((change > 0 ? '+$' : '-$') + Math.abs(change).toLocaleString('en-US'))
+    await expect(tv).toHaveValue(pinned)
+    await expect(board).toBeInViewport({ ratio: 1 })
+    await expect(last).toBeInViewport({ ratio: 1 })
+    await widthCheck(p, 'phoneMixer')
+  })
+})
+
 test('loss, replay, settings, export, restart and reset', async ({ page: p }) => {
   await start(p, 0, 0)
   await slider(p, 'Email budget').press('End')
