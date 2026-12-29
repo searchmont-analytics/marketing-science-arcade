@@ -1,8 +1,10 @@
 # Marketing Science Arcade
 
+Created by **Travis McCormack / Searchmont Analytics**.
+
 BrightSide Entertainment’s CEO thinks every upward sales chart is a victory for marketing. Work with Dr. Nova, keep an eye on Glitch and decide which claims would survive a board meeting.
 
-The game runs entirely in a browser. It includes 12 standard levels, five unlockable bonus cases, eight achievements and a four-stage CEO battle. All brands, customers, journeys, sales and test outcomes are fictional. No sign-in, API key, backend, analytics service or remote assets are required.
+The game runs entirely in a browser. It includes 12 standard levels, five unlockable bonus cases, eight achievements and a four-stage CEO battle. BrightSide Entertainment and all customers, journeys, sales and test outcomes are fictional. No sign-in, API key, backend, analytics service or remote assets are required.
 
 ## Play immediately
 

@@ -724,6 +724,24 @@ footer {
   color: #9893b5;
   font-size: 13px;
   padding: 22px 0 28px;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.creator {
+  font-size: 15px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.creator strong {
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.creator strong:last-child {
+  color: var(--accent);
+}
+.creator span {
+  margin-inline: 4px;
 }
 footer .link {
   font-size: 14px;
@@ -1061,8 +1079,20 @@ footer .link {
     font-size: 13px;
   }
   footer {
+    flex-direction: column;
     justify-content: center;
     text-align: center;
+  }
+  footer > div > span {
+    display: block;
+  }
+}
+@media (max-width: 460px) {
+  .creator span {
+    display: none;
+  }
+  .creator strong:last-child {
+    display: block;
   }
 }
 @media (max-width: 420px) {

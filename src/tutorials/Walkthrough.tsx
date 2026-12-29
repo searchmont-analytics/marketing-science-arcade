@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import {
   ArrowRight,
   BarChart3,
@@ -49,15 +49,37 @@ function Deck({ game, audio }: { game: number; audio: TourAudio }) {
     setIndex(i)
     playAll(play)
     repeat((r) => r + 1)
-    // The step buttons sit below the illustration on phones. Reveal the new
-    // frame below the sticky heading without moving the page behind the dialog.
-    const dialog = deck.current?.closest('dialog')
-    const heading = dialog?.querySelector('.modal-top')
-    if (deck.current && dialog && heading) {
-      const offset = deck.current.getBoundingClientRect().top - heading.getBoundingClientRect().bottom - 8
-      if (offset < 0) dialog.scrollTop += offset
-    }
   }
+  // Reveal the player on entry and on manual navigation. Auto-play should
+  // leave someone reading the notes or transcript in place.
+  useLayoutEffect(() => {
+    function reveal() {
+      const node = deck.current
+      if (!node) return
+      const dialog = node.closest('dialog')
+      const bounds = dialog?.getBoundingClientRect()
+      const heading = dialog?.querySelector('.modal-top')
+      const top =
+        heading && getComputedStyle(heading).position === 'sticky'
+          ? heading.getBoundingClientRect().bottom
+          : (bounds?.top ?? 0)
+      const film = node.querySelector('.tour-film')!
+      const nav = node.querySelector('.tour-nav')!
+      const end = Math.max(
+        film.getBoundingClientRect().bottom,
+        getComputedStyle(nav).order === '-1' ? nav.getBoundingClientRect().bottom : 0,
+      )
+      const offset = node.getBoundingClientRect().top - top - 8
+      const overflow = end + 8 - (bounds?.bottom ?? window.innerHeight)
+      if (offset >= 0 && overflow <= 0) return
+      if (dialog) dialog.scrollTop += offset
+      else window.scrollBy(0, Math.min(offset, Math.max(0, overflow)))
+    }
+    // Wait for showModal() or the round's initial scroll reset on mount.
+    if (take) return reveal()
+    const frame = requestAnimationFrame(reveal)
+    return () => cancelAnimationFrame(frame)
+  }, [take, audio.captions])
   function move(direction: number) {
     show((index + direction + slides.length) % slides.length)
   }
@@ -223,19 +245,18 @@ export function Tutorial({
   onStart: () => void
   onSkip?: () => void
 }) {
-  return (
-    <div className={onSkip ? 'round-tour enter' : ''}>
-      <Tour game={game} audio={audio}>
-        {onSkip && (
-          <button className="link" onClick={onSkip}>
-            Skip future tutorials
-          </button>
-        )}
-        <button className="primary" onClick={onStart}>
-          {onSkip ? 'Start round' : 'Continue'}
-          <ArrowRight size={18} />
+  const tour = (
+    <Tour game={game} audio={audio}>
+      {onSkip && (
+        <button className="link" onClick={onSkip}>
+          Skip future tutorials
         </button>
-      </Tour>
-    </div>
+      )}
+      <button className="primary" onClick={onStart}>
+        {onSkip ? 'Start round' : 'Continue'}
+        <ArrowRight size={18} />
+      </button>
+    </Tour>
   )
+  return onSkip ? <div className="round-tour enter">{tour}</div> : tour
 }

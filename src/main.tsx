@@ -237,7 +237,13 @@ function App() {
         </main>
       )}
       <footer className="container">
-        <span>BrightSide Entertainment · Fictional scenarios &amp; synthetic data</span>
+        <div>
+          <div className="creator">
+            Created by <strong>Travis McCormack</strong> <span aria-hidden="true">/</span>{' '}
+            <strong>Searchmont Analytics</strong>
+          </div>
+          BrightSide Entertainment is fictional. <span>All game data is simulated.</span>
+        </div>
         <button className="link" onClick={() => open('Field guide')}>
           <BookOpen size={15} />
           Field Guide

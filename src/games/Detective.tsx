@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, Eye, Flag, Footprints, ScanSearch } from 'lucide-react'
 import { usd, type PlayProps } from '../engine/core'
 import { allocate, detectiveResult, journeys, receipt, rules } from '../engine/attribution'
@@ -17,6 +17,11 @@ export default function Detective({ run, finish }: PlayProps) {
   const weights = allocate(kept.length, rule),
     cents = allocate(kept.length, rule, value * 100)
   const audited = seen.length === events.length
+  const currentEvent = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    // Collapsing the previous clue can pull the next one above the viewport.
+    if (seen.length > 1) currentEvent.current?.scrollIntoView({ block: 'nearest' })
+  }, [active, seen.length])
   function inspect(i: number) {
     setActive(i)
     fx('reveal')
@@ -44,7 +49,11 @@ export default function Detective({ run, finish }: PlayProps) {
           </p>
           <div className="timeline">
             {events.map(([name, clue], i) => (
-              <div className={'event ' + (i === active ? 'active' : '')} key={name}>
+              <div
+                className={'event ' + (i === active ? 'active' : '')}
+                key={name}
+                ref={i === active ? currentEvent : null}
+              >
                 <button aria-expanded={active === i} onClick={() => inspect(i)}>
                   <b>{seen.includes(i) ? <Eye size={15} /> : i + 1}</b>
                   <span className={!kept.includes(i) ? 'strike' : ''}>{name}</span>

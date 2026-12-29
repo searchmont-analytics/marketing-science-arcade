@@ -321,7 +321,7 @@ export default function Budget({ run, finish }: PlayProps) {
           <p>
             Tap every component you’d keep in an expected sales forecast if this month’s ad spend were zero.
           </p>
-          <div className="choices">
+          <div className="choices ledger">
             {shuffle(
               entries.map((_, i) => i),
               seed,
@@ -331,9 +331,11 @@ export default function Budget({ run, finish }: PlayProps) {
                 key={i}
                 onClick={() => setPicked(picked.includes(i) ? picked.filter((v) => v !== i) : [...picked, i])}
               >
+                <span className="check" aria-hidden="true">
+                  {picked.includes(i) && <Check size={15} />}
+                </span>
                 <span>{entries[i][0]}</span>
                 <strong>{usd(entries[i][1] * unit)}</strong>
-                {picked.includes(i) && <Check size={17} />}
               </button>
             ))}
           </div>

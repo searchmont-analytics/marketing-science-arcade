@@ -95,7 +95,7 @@ export function LaunchMeter({ value }: { value: number }) {
   return (
     <div className={'launch-meter ' + (value >= 100 ? 'boost' : '')}>
       <Bar label="Profit target" value={value} />
-      <div className="rocket" aria-hidden="true" style={{ left: Math.max(2, Math.min(value, 98)) + '%' }}>
+      <div className="rocket" aria-hidden="true" style={{ left: 'clamp(13px, ' + value + '%, 100% - 13px)' }}>
         <svg viewBox="0 0 30 19" width="41" shapeRendering="crispEdges">
           <path fill="#ff743d" d="M13 6H9V4H6V1h7v2h3v3zm0 7H9v2H6v3h7v-2h3v-3z" />
           <path fill="#fff9e4" d="M10 5h12v2h4v5h-4v2H10z" />

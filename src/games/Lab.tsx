@@ -32,7 +32,7 @@ export default function Lab({ run, finish }: PlayProps) {
             than 12,000 customers.
           </p>
         </Stage>
-        <div className="workspace">
+        <div className="workspace lab-setup">
           <div className="panel experiment">
             <h3>
               <FlaskConical size={19} />
@@ -131,8 +131,8 @@ export default function Lab({ run, finish }: PlayProps) {
       </Stage>
       <Stats
         data={[
-          ['Treatment · ' + r.t + ' / ' + nt, pct(r.tr)],
-          ['Control · ' + r.c + ' / ' + nc, pct(r.cr)],
+          ['Treatment\n' + fmt(r.t) + ' / ' + fmt(nt), pct(r.tr)],
+          ['Control\n' + fmt(r.c) + ' / ' + fmt(nc), pct(r.cr)],
           ['Relative lift', r.relative === null ? 'Undefined' : pct(r.relative, true)],
         ]}
       />

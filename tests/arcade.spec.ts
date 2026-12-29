@@ -22,6 +22,10 @@ const click = (p: Page, s: string) => btn(p, s).click({ timeout: 3500 })
 const widthCheck = async (p: Page, label: string) => {
   const extent = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
   expect(extent, label + ' has horizontal overflow').toBeLessThanOrEqual(1)
+  const clipped = await p
+    .locator('dialog, .panel, .levels, .stats, .choices, .credit-line, .graph, .tour-controls, .tour-nav')
+    .evaluateAll((nodes) => nodes.filter((n) => n.scrollWidth > n.clientWidth + 1).map((n) => n.className))
+  expect(clipped, label + ' has clipped content').toEqual([])
   if (process.env.ARCADE_SHOTS)
     await p.screenshot({ path: '.qa/' + label + p.viewportSize()?.width + '.png', fullPage: true })
 }
@@ -56,6 +60,9 @@ async function allocate(p: Page, l: number) {
   }
   await expect(p.getByText('$0 remaining')).toBeVisible()
   await click(p, 'Launch campaign')
+  const prices = p.locator('.ledger strong')
+  const rightEdges = () => prices.evaluateAll((items) => items.map((n) => n.getBoundingClientRect().right))
+  const before = await rightEdges()
   if (!l) await widthCheck(p, 'ledger')
   for (const s of [
     'Underlying demand',
@@ -64,6 +71,7 @@ async function allocate(p: Page, l: number) {
     ...(l ? ['Competitor shock'] : []),
   ])
     await p.getByRole('button', { name: s }).click()
+  expect(await rightEdges()).toEqual(before)
   await click(p, 'Send forecast')
 }
 async function audit(p: Page, l: number) {
@@ -113,6 +121,13 @@ async function boss(p: Page) {
   await start(p, 4, 0)
   for (const exhibit of ['Sales tape', 'Journey log', 'MMM forecast'])
     await p.locator('.workspace .panel').last().getByRole('button', { name: exhibit }).click()
+  if (p.viewportSize()?.width === 320) {
+    await p.locator('.exhibits-list button').last().scrollIntoViewIfNeeded()
+    await expect(p.locator('.filing-slot')).toBeInViewport({ ratio: 1 })
+    await expect(p.locator('.filing-slot')).toContainText('3/3 filed')
+    await click(p, 'Review board brief')
+    await expect(btn(p, 'Submit evidence')).toBeInViewport({ ratio: 1 })
+  }
   await click(p, 'Submit evidence')
   await click(p, 'Random matched regions')
   await slider(p, 'Comparison share').fill('40')
@@ -155,6 +170,12 @@ for (const width of [1366, 320]) {
     await p.keyboard.press('Escape')
     await click(p, 'Progress map')
     await widthCheck(p, 'map')
+    for (const row of await p.locator('dialog .stars').all()) {
+      const lines = await row
+        .locator('svg')
+        .evaluateAll((stars) => new Set(stars.map((star) => star.getBoundingClientRect().top)).size)
+      expect(lines).toBe(1)
+    }
     await p.keyboard.press('Escape')
   })
 }
@@ -332,6 +353,21 @@ test('all walkthroughs work at phone width without motion or unlocking the CEO',
     for (let k = 0; k < count; k++) {
       await expect(deck.locator('[aria-current=step]')).toHaveText(String(k + 1))
       await expect(demo).toBeVisible()
+      const clippedLabels = await demo.evaluate((svg) => {
+        const bounds = svg.getBoundingClientRect()
+        return [...svg.querySelectorAll('text')]
+          .filter((label) => {
+            const box = label.getBoundingClientRect()
+            return (
+              box.left < bounds.left ||
+              box.top < bounds.top ||
+              box.right > bounds.right ||
+              box.bottom > bounds.bottom
+            )
+          })
+          .map((label) => label.textContent)
+      })
+      expect(clippedLabels, name + ' step ' + (k + 1)).toEqual([])
       await expect(deck.locator('.tour-tip')).not.toBeEmpty()
       expect(await p.locator('dialog').evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1)
       if (k < count - 1) await click(p, 'Next')
@@ -372,6 +408,60 @@ test('tour controls preserve a live run and support keyboard navigation', async 
   await click(p, 'Tutorial')
   await p.keyboard.press('Escape')
   await expect(slider(p, 'Participants')).toHaveValue('8400')
+})
+
+test.describe('phone tutorial player', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 320, height: 568 } })
+  test('captions, slides and controls stay together before and during a round', async ({ page: p }) => {
+    const visible = async () => {
+      const player = p.locator('.tour-film')
+      await expect(player.locator('.tour-caption')).toBeVisible()
+      // WebKit rounds SVG intersection ratios. Check the entire frame and
+      // hit-test the controls to catch overlays as well as clipped edges.
+      await expect
+        .poll(() =>
+          player.evaluate((node) => {
+            const box = node.getBoundingClientRect()
+            const dialog = node.closest('dialog')?.getBoundingClientRect()
+            return (
+              box.top >= (dialog?.top ?? 0) &&
+              box.bottom <= (dialog?.bottom ?? innerHeight) &&
+              [...node.querySelectorAll('.tour-controls button')].every((button) => {
+                const { x, y, width, height } = button.getBoundingClientRect()
+                return button.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+              })
+            )
+          }),
+        )
+        .toBe(true)
+      const film = (await player.boundingBox())!
+      const nav = (await p.locator('.tour-nav').boundingBox())!
+      if (p.viewportSize()!.width > p.viewportSize()!.height)
+        expect(nav.x).toBeGreaterThan(film.x + film.width)
+      else expect(nav.y).toBeGreaterThan(film.y + film.height)
+    }
+    await expect(p.locator('footer .creator')).toContainText('Travis McCormack')
+    await expect(p.locator('footer .creator')).toContainText('Searchmont Analytics')
+    await btn(p, 'How to play').tap()
+    await btn(p, 'Captions').tap()
+    await visible()
+    await p.setViewportSize({ width: 568, height: 320 })
+    await p.locator('.tour-picker').getByRole('button', { name: 'Lift Lab' }).tap()
+    await visible()
+    await btn(p, 'Choose a level').tap()
+    await p.locator('.levels button').first().tap()
+    await visible()
+    await p.setViewportSize({ width: 390, height: 676 })
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+    await btn(p, 'Next').tap()
+    await visible()
+    await btn(p, 'Start round').tap()
+    await p.setViewportSize({ width: 844, height: 390 })
+    await btn(p, 'Tutorial').tap()
+    await visible()
+    await btn(p, 'Continue').tap()
+    await expect(p.locator('.experiment')).toBeVisible()
+  })
 })
 
 test('animated example plays, pauses, resumes, advances and replays', async ({ page: p }) => {

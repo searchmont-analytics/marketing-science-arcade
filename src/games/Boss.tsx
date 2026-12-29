@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { BriefcaseBusiness, Crown, FileText, ShieldAlert } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { ArrowUp, BriefcaseBusiness, Crown, FileText, ShieldAlert } from 'lucide-react'
 import {
   bossResult,
   bossUnit,
@@ -28,6 +28,7 @@ export default function Boss({ run, finish }: PlayProps) {
     [active, select] = useState(0),
     [stress, test] = useState(0)
   const [tested, track] = useState(false)
+  const brief = useRef<HTMLDivElement>(null)
   const f = forecast(run.seed, b.mix, stress)
   const result = bossResult(run.seed, b)
   const hp = 100 - result.parts.slice(0, round).reduce((s, p) => s + p.earned, 0)
@@ -89,7 +90,7 @@ export default function Boss({ run, finish }: PlayProps) {
             </p>
           </Stage>
           <div className="workspace">
-            <div className="panel">
+            <div className="panel" ref={brief}>
               <h3>
                 <BriefcaseBusiness size={19} />
                 Board brief
@@ -111,7 +112,25 @@ export default function Boss({ run, finish }: PlayProps) {
                 <FileText size={19} />
                 Exhibits
               </h3>
-              <div className="choices files">
+              <div className="filing-slot">
+                <div aria-live="polite" aria-atomic="true">
+                  <small>Active slot · {b.files.filter((v) => v !== -1).length}/3 filed</small>
+                  <strong>{slots[active]}</strong>
+                </div>
+                <button
+                  className="mini"
+                  aria-label="Review board brief"
+                  onClick={() => {
+                    brief.current?.scrollIntoView({ block: 'start' })
+                    brief.current
+                      ?.querySelector<HTMLButtonElement>('[aria-pressed=true]')
+                      ?.focus({ preventScroll: true })
+                  }}
+                >
+                  <ArrowUp size={15} /> Brief
+                </button>
+              </div>
+              <div className="choices files exhibits-list">
                 {shuffle(
                   exhibits.map((_, i) => i),
                   run.seed,

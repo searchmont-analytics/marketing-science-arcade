@@ -95,25 +95,26 @@ export default function Court({ run, finish }: PlayProps) {
                 : 'What does ' + t.nodes[from].toLowerCase() + ' affect? Tap it again to cancel.'}
             </p>
             <div className="graph">
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <svg aria-hidden="true">
                 <defs>
-                  <marker id="tip" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+                  <marker id="tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
                     <path d="M0 0L6 3L0 6Z" fill="currentColor" />
                   </marker>
                 </defs>
                 {links.map((key) => {
                   const [x, y] = locations[+key[0]],
                     [u, v] = locations[+key[1]]
-                  const stop = y === v ? 0.4 : 0.25
+                  const stop = y === v ? 0.4 : 0.265
                   return (
                     <line
                       key={key}
-                      x1={x}
-                      y1={y}
-                      x2={u + (x - u) * stop}
-                      y2={v + (y - v) * stop}
+                      x1={x + '%'}
+                      y1={y + '%'}
+                      x2={u + (x - u) * stop + '%'}
+                      y2={v + (y - v) * stop + '%'}
+                      pathLength={100}
                       stroke="currentColor"
-                      strokeWidth="1.3"
+                      strokeWidth="3"
                       markerEnd="url(#tip)"
                     />
                   )
@@ -133,9 +134,9 @@ export default function Court({ run, finish }: PlayProps) {
             <div className="link-list">
               {links.map((l) => (
                 <button key={l} onClick={() => setLinks(links.filter((k) => k !== l))}>
-                  {t.nodes[+l[0]]}
+                  <span>{t.nodes[+l[0]]}</span>
                   <ArrowRight size={15} />
-                  {t.nodes[+l[1]]}
+                  <span>{t.nodes[+l[1]]}</span>
                   <X size={16} />
                 </button>
               ))}
