@@ -26,7 +26,9 @@ html = html.replace(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/g, (_, href
 })
 html = html.replace(/<script type="module"[^>]*src="([^"]+)"[^>]*><\/script>/g, (_, src) => {
   const code = readFileSync(resolve(dist, src), 'utf8').replace(/<\/script/gi, '<\\/script')
-  const embedded = code.replace(/\.\/voices\/[a-z]+-\d+\.mp3/g, (file) => dataUrl(resolve(dist, file)))
+  const embedded = code.replace(/\.\/(?:voices\/[a-z]+-\d+\.mp3|(?:games|cast)\.webp)/g, (file) =>
+    dataUrl(resolve(dist, file)),
+  )
   return '<script type="module">' + embedded + '</script>'
 })
 html = html.replaceAll('./pad.svg', pad)

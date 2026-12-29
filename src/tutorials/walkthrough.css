@@ -78,17 +78,6 @@
   pointer-events: none;
   user-select: none;
 }
-.demo-screen .cover {
-  border-radius: 5px;
-  aspect-ratio: 1.79;
-}
-.demo-screen .cover:before {
-  inset: 0;
-}
-.demo-screen .avatar {
-  width: 100%;
-  border-radius: 7px;
-}
 .tour-caption,
 .tour-fallback {
   padding: 8px 14px;

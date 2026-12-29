@@ -277,6 +277,47 @@ test('loss, replay, settings, export, restart and reset', async ({ page: p }) =>
   await expect(p.getByText('0 XP', { exact: true })).toBeVisible()
 })
 
+test('tutorial art stays inside the cards and clear of labels and the mobile heading', async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 676 })
+  await click(p, 'How to play')
+  const demo = p.locator('.demo-screen')
+  const cards = demo.locator('.demo-card')
+  await expect(cards).toHaveCount(4)
+  await expect(demo.locator('foreignObject')).toHaveCount(0)
+  for (const width of [390, 320, 430, 1366]) {
+    await p.setViewportSize({ width, height: 676 })
+    const aligned = await cards.evaluateAll((nodes) =>
+      nodes.every((card) => {
+        const frame = card.querySelector('rect')!.getBoundingClientRect()
+        const art = card.querySelector('image')!
+        const clip = card.querySelector('clipPath')!
+        const border = art.parentElement!.querySelector('rect')!.getBoundingClientRect()
+        return (
+          art.getAttribute('clip-path') === 'url(#' + clip.id + ')' &&
+          frame.left < border.left &&
+          frame.top < border.top &&
+          border.bottom < frame.bottom &&
+          [...card.querySelectorAll('text')].every((label) => {
+            const text = label.getBoundingClientRect()
+            return border.right + 2 <= text.left && text.right < frame.right
+          })
+        )
+      }),
+    )
+    expect(aligned, 'artwork at ' + width + 'px').toBe(true)
+  }
+  await p.setViewportSize({ width: 390, height: 676 })
+  await click(p, 'Step 3. Face the CEO')
+  await expect(demo.locator('image')).toHaveCount(5)
+  const heading = (await p.locator('dialog .modal-top').boundingBox())!
+  expect((await demo.boundingBox())!.y).toBeGreaterThan(heading.y + heading.height)
+  await p.locator('.tour-picker').getByRole('button', { name: 'Final Boss' }).click()
+  await p.locator('.tour-dots button').last().click()
+  await expect(demo.locator('image')).toHaveAttribute('href', './cast.webp')
+})
+
 test('all walkthroughs work at phone width without motion or unlocking the CEO', async ({ page: p }) => {
   await p.setViewportSize({ width: 320, height: 660 })
   await click(p, 'How to play')

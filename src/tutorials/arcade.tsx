@@ -34,9 +34,9 @@ export const arcade: Slide[] = [
             const x = 16 + (i % 2) * 169,
               y = 53 + Math.floor(i / 2) * 61
             return (
-              <g key={i} className={'theme' + i}>
+              <g key={i} className={'demo-card theme' + i}>
                 <Box x={x} y={y} w={158} h={53} lit={chosen && i === 2} />
-                <Tile x={x + 8} y={y + 9} width={60} game={i} selected={chosen && i === 2} />
+                <Tile x={x + 8} y={y + 10} width={58} game={i} selected={chosen && i === 2} />
                 <Text x={x + 75} y={y + 23} size={15} color={accent}>
                   {['Budget', 'Attribution', 'Lift', 'Causality'][i]}
                 </Text>

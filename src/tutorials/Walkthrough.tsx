@@ -37,6 +37,7 @@ function Deck({ game, audio }: { game: number; audio: TourAudio }) {
   const [index, setIndex] = useState(0)
   const [all, playAll] = useState(false)
   const [take, repeat] = useState(0)
+  const deck = useRef<HTMLElement>(null)
   const swipe = useRef<{ x: number; y: number } | null>(null)
   const slide = slides[index],
     last = index === slides.length - 1
@@ -48,6 +49,14 @@ function Deck({ game, audio }: { game: number; audio: TourAudio }) {
     setIndex(i)
     playAll(play)
     repeat((r) => r + 1)
+    // The step buttons sit below the illustration on phones. Reveal the new
+    // frame below the sticky heading without moving the page behind the dialog.
+    const dialog = deck.current?.closest('dialog')
+    const heading = dialog?.querySelector('.modal-top')
+    if (deck.current && dialog && heading) {
+      const offset = deck.current.getBoundingClientRect().top - heading.getBoundingClientRect().bottom - 8
+      if (offset < 0) dialog.scrollTop += offset
+    }
   }
   function move(direction: number) {
     show((index + direction + slides.length) % slides.length)
@@ -55,6 +64,7 @@ function Deck({ game, audio }: { game: number; audio: TourAudio }) {
   const Icon = icons[game]
   return (
     <section
+      ref={deck}
       className="tour-deck"
       aria-label="Visual walkthrough"
       aria-roledescription="slideshow"

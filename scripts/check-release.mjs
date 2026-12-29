@@ -57,7 +57,12 @@ try {
     await expect(page.locator('.hero-art')).toHaveCSS('background-image', /url\(/)
     await expect(page.locator('.brand img')).toHaveJSProperty('complete', true)
     await page.getByRole('button', { name: 'How to play' }).tap()
-    await expect(page.locator('.demo-screen .cover')).toHaveCount(4)
+    const artwork = page.locator('.demo-screen image')
+    await expect(artwork).toHaveCount(4)
+    await expect(artwork.first()).toHaveAttribute(
+      'href',
+      target === file ? /^data:image\/webp;base64,/ : './games.webp',
+    )
     await page.getByRole('button', { name: 'Listen', exact: true }).tap()
     const voice = page.locator('.tour-film audio')
     await expect.poll(() => voice.evaluate((a) => a.currentTime)).toBeGreaterThan(0.1)

@@ -1,7 +1,6 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import type { narration } from './narration'
 import { clamp } from '../engine/core'
-import { Avatar } from '../ui'
 
 export const accent = 'var(--accent)',
   gold = '#ffd350',
@@ -159,15 +158,54 @@ export function Track({
   )
 }
 
-export function Face({ index, x, y, size }: { index: number; x: number; y: number; size: number }) {
+// Keep artwork, frame and text in the same SVG coordinate system. WebKit
+// can paint positioned HTML inside a foreignObject at the unscaled size.
+function Sprite({
+  sheet,
+  index,
+  x,
+  y,
+  width,
+  height,
+  border,
+}: {
+  sheet: 'games' | 'cast'
+  index: number
+  x: number
+  y: number
+  width: number
+  height: number
+  border: string
+}) {
+  const crop = useId()
+  const game = sheet === 'games'
+  // Match the 202% cover crop used in the lobby, excluding the center seam.
+  const w = width * (game ? 2.02 : 3)
+  const h = height * (game ? 2.02 : 1)
+  const radius = game ? 5 : 7
   return (
-    <foreignObject x={x - 3} y={y - 3} height={size + 6} width={size + 6}>
-      <div style={{ padding: 3 }}>
-        <Avatar index={index} />
-      </div>
-    </foreignObject>
+    <g transform={`translate(${x} ${y})`}>
+      <rect x={-2} y={-2} width={width + 4} height={height + 4} rx={radius + 2} fill={border} />
+      <clipPath id={crop}>
+        <rect width={width} height={height} rx={radius} />
+      </clipPath>
+      <image
+        href={game ? './games.webp' : './cast.webp'}
+        x={game ? -(index % 2) * (w - width) : -index * width}
+        y={game && index >= 2 ? height - h : 0}
+        width={w}
+        height={h}
+        preserveAspectRatio="none"
+        clipPath={`url(#${crop})`}
+      />
+    </g>
   )
 }
+
+export function Face({ index, x, y, size }: { index: number; x: number; y: number; size: number }) {
+  return <Sprite sheet="cast" index={index} x={x} y={y} width={size} height={size} border="#655788" />
+}
+
 export function Tile({
   game,
   x,
@@ -181,20 +219,17 @@ export function Tile({
   width: number
   selected?: boolean
 }) {
-  const h = width * 0.56
   return (
     <g className={'theme' + game}>
-      <rect
-        x={x - 2}
-        y={y - 2}
-        width={width + 4}
-        height={h + 4}
-        rx="7"
-        fill={selected ? accent : '#5b527a'}
+      <Sprite
+        sheet="games"
+        index={game}
+        x={x}
+        y={y}
+        width={width}
+        height={Math.round((width * 9) / 16)}
+        border={selected ? accent : '#5b527a'}
       />
-      <foreignObject x={x} y={y} width={width} height={h}>
-        <div className={'cover art' + game} />
-      </foreignObject>
     </g>
   )
 }
